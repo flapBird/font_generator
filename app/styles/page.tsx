@@ -26,7 +26,9 @@
      const isAscii = page.slug === 'big-font-generator';
      const kind: StyleDirectoryKind = isAscii ? 'ascii' : definition?.kind === 'unicode' ? 'unicode' : visualConfig ? 'artwork' : 'unicode';
      const description = getSpecializedDescription(page.slug) ?? page.description;
-     const focusedPreview = page.slug === 'cursed-text-generator'
+     const focusedPreview = page.slug === 'number-font-generator'
+       ? { badge: '7 digit styles', metaLabel: 'Copy numbers or individual digits', previewText: '007 · ⓪⓪⑦ · 𝟘𝟘𝟟' }
+       : page.slug === 'cursed-text-generator'
        ? { badge: '6 cursed styles', metaLabel: 'Stack · Scratch · Clean', previewText: page.examples[0].after }
        : page.slug === 'letters-in-different-fonts'
        ? { badge: 'A–Z', metaLabel: 'Copy a letter or an alphabet', previewText: '𝐀  𝒜  𝔄  Ⓐ' }

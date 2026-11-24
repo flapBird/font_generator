@@ -18,7 +18,7 @@ const keywordAliases: Record<string, string> = {
 };
 const fontEntries = (visual: boolean): ToolDirectoryEntry[] => (visual ? getVisualArtGenerators() : getFontStyleGenerators()).map((tool) => ({
   title: tool.title, href: tool.canonicalPath, description: tool.intent.primary,
-  output: visual ? tool.intent.expectedOutputs.includes('text') ? 'Text & artwork' : 'Images & artwork' : 'Copyable text',
+  output: tool.intent.expectedOutputs.includes('mp4') ? 'Animated GIF & MP4' : visual ? tool.intent.expectedOutputs.includes('text') ? 'Text & artwork' : 'Images & artwork' : 'Copyable text',
   searchText: `${tool.title} ${tool.slug} ${keywordAliases[tool.slug] ?? ''} ${tool.tags.join(' ')} ${tool.intent.primary} ${tool.intent.secondary.join(' ')}`.toLowerCase(),
 }));
 const libraryDetails: Partial<Record<string, { output: string; keywords?: string }>> = {

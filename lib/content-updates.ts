@@ -1,10 +1,13 @@
 import { discoverySlugs } from './discovery-catalog';
 import { novemberArtworkRelatedLinks, novemberArtworkSlugs } from './november-artwork-catalog';
 
+import { relatedNovemberGenerators } from './november-generator-pages';
+
 const updateGroups = {
+  '2026-11-24': ['/styles', '/visual-art', '/fandom', '/tools', '/number-font-generator', '/animated-font-generator', '/helvetica-font-generator', '/gta-font-generator', ...Object.keys(relatedNovemberGenerators).map(slug => `/${slug}`)],
   '2026-11-19': [
-    '/font-tools', '/text-repeater', '/tools', '/fandom', '/visual-art',
-    ...Object.keys(novemberArtworkRelatedLinks).map((slug) => `/${slug}`),
+    '/font-tools', '/text-repeater',
+    ...Object.keys(novemberArtworkRelatedLinks).filter(slug => !relatedNovemberGenerators[slug]).map((slug) => `/${slug}`),
     ...novemberArtworkSlugs.map((slug) => `/${slug}`),
   ],
   '2026-11-17': ["/name-tracing-worksheet", "/roman-numeral-converter", "/emoji-translator", "/cross-stitch-font-generator", "/accents-keyboard", "/font-pairing"],
@@ -14,7 +17,7 @@ const updateGroups = {
     '/guides/what-is-cuneiform', '/guides/minecraft-enchanting-table',
   ],
   '2026-11-14': ['/spiderman-font-generator'],
-  '2026-11-13': ['/', '/styles', '/cursed-text-generator', '/letters-in-different-fonts', '/hieroglyphics-translator', '/sonic-font-generator'],
+  '2026-11-13': ['/', '/cursed-text-generator', '/hieroglyphics-translator', '/sonic-font-generator'],
   '2026-11-01': ['/font-identifier', '/cute-font-generator', '/calligraphy-font-generator', '/cursive-font-generator', '/preppy-font-generator', '/heart-font-generator', '/invisible-character'],
   '2026-10-30': [
     '/unicode-character-inspector', '/invisible-character-remover', '/fancy-text-to-normal-text',
@@ -71,7 +74,6 @@ const updateGroups = {
     '/impact-font-generator',
   ],
   '2026-08-27': [
-    '/times-new-roman-font-generator',
     '/papyrus-font-generator',
     '/comic-sans-font-generator',
     '/minecraftia-font-generator',
@@ -113,7 +115,6 @@ const updateGroups = {
     '/japanese-font-generator',
     '/pop-culture-font-generators',
     '/disney-font-generator',
-    '/mario-font-generator',
     '/stranger-things-font-generator',
     '/fortnite-font-generator',
   ],

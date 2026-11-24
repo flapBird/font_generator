@@ -10,6 +10,7 @@ import { segmentGraphemes } from '@/lib/unicode';
 interface VisualGeneratorToolProps {
   config: VisualGeneratorConfig;
   pageTitle: string;
+  initialText?: string;
   /** Opt in without changing the preset layout of existing artwork tools. */
   prominentPresets?: boolean;
 }
@@ -76,12 +77,13 @@ const applyPreset = (preset: VisualFontPreset) => ({
 export default function VisualGeneratorTool({
   config,
   pageTitle,
+  initialText = pageTitle,
   prominentPresets = false,
 }: VisualGeneratorToolProps) {
   const isSanFrancisco = pageTitle === 'San Francisco Font Generator';
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mobileCanvasRef = useRef<HTMLCanvasElement>(null);
-  const [inputText, setInputText] = useGeneratorText(pageTitle);
+  const [inputText, setInputText] = useGeneratorText(initialText);
   const [presetId, setPresetId] = useState(config.presets[0]?.id ?? '');
   const [fontSize, setFontSize] = useState(112);
   const [format, setFormat] = useState<CanvasFormat>('banner');

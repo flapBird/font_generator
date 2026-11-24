@@ -53,6 +53,8 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
 
   const config = getGeneratorPageConfig(page.slug, page.title, page.defaultStyleIds);
   const textFeatures: Record<string, string[]> = {
+    'animated-font-generator': ['Glow, wave and typewriter effects', 'Adjustable duration and colors', 'GIF and MP4 export'],
+    'number-font-generator': ['Seven Unicode digit styles', 'Mixed text and leading zeros preserved', 'Single-digit copy chart'],
     'cursed-text-generator': ['Six copyable cursed styles', 'Adjustable stacked marks', 'Shuffle marks', 'Supported combining mark cleanup'],
     'letters-in-different-fonts': ['A–Z letter picker', 'Uppercase and lowercase comparisons', 'Copy a letter or full alphabet'],
     'sonic-font-generator': ['Three arcade title presets', 'Adjustable slant and colors', 'Transparent PNG in banner or square format'],
@@ -70,7 +72,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
     .map((styleId) => getStyleDefinition(styleId)?.name)
     .filter((name): name is string => Boolean(name));
   const isFontStyle = isFontStyleGenerator(definition);
-  const isFandomTitle = isTitleArtworkSlug(page.slug) || isFandomBrushSlug(page.slug);
+  const isFandomTitle = slug === 'gta-font-generator' || isTitleArtworkSlug(page.slug) || isFandomBrushSlug(page.slug);
   const categoryPath = isFontStyle ? '/styles' : isFandomTitle ? '/fandom' : '/visual-art';
   const categoryName = isFontStyle ? 'Font Styles' : isFandomTitle ? 'Fandom' : 'Visual & Art';
   const canonicalUrl = `https://font-generators.org/${page.slug}`;

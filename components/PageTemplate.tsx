@@ -1,3 +1,4 @@
+import { relatedNovemberGenerators } from '@/lib/november-generator-pages';
 import FocusedTextGeneratorTool from './FocusedTextGeneratorTool';
 import DiscoveryToolBoundary from './DiscoveryToolBoundary';
 import LetterToolBoundary from './LetterToolBoundary';
@@ -122,7 +123,8 @@ export default function PageTemplate({
   const slug = page.slug;
   const isNovemberArtwork = isNovemberArtworkSlug(slug);
   const isTitleArtwork = isTitleArtworkSlug(slug);
-  const isKeywordTool = slug === 'cursed-text-generator' || slug === 'letters-in-different-fonts' || isTitleArtwork;
+  const isAnimated = slug === 'animated-font-generator';
+  const isKeywordTool = isAnimated || slug === 'number-font-generator' || slug === 'cursed-text-generator' || slug === 'letters-in-different-fonts' || isTitleArtwork;
   const isDiscord = page.slug === 'discord-font-generator';
   const isAsciiGenerator = definition?.kind === 'ascii';
   const isThreeDGenerator = page.slug === '3d-font-generator';
@@ -130,7 +132,7 @@ export default function PageTemplate({
   const isHybridGenerator = definition?.kind === 'hybrid';
   const isMinecraftGenerator = visualConfig?.engine === 'minecraft-renderer';
   const requiresVisualConfig = definition
-    ? !isThreeDGenerator && !octoberArt && !discoveryArt && !isTitleArtwork && !isNovemberArtwork && ['font-preview', 'meme', 'theme-logo', 'game-text', 'hybrid', 'directory'].includes(definition.kind)
+    ? !isAnimated && !isThreeDGenerator && !octoberArt && !discoveryArt && !isTitleArtwork && !isNovemberArtwork && ['font-preview', 'meme', 'theme-logo', 'game-text', 'hybrid', 'directory'].includes(definition.kind)
     : false;
   if (requiresVisualConfig && !visualConfig) {
     throw new Error(`Generator ${page.slug} is registered as ${definition?.kind} but has no visual configuration.`);
@@ -138,7 +140,7 @@ export default function PageTemplate({
   if (visualConfig && definition?.kind === 'unicode') {
     throw new Error(`Generator ${page.slug} has a visual configuration but is still registered as Unicode-only.`);
   }
-  const isSpecializedGenerator = Boolean(visualConfig) || isAsciiGenerator || isThreeDGenerator || octoberArt || discoveryArt || isTitleArtwork || isNovemberArtwork;
+  const isSpecializedGenerator = isAnimated || Boolean(visualConfig) || isAsciiGenerator || isThreeDGenerator || octoberArt || discoveryArt || isTitleArtwork || isNovemberArtwork;
   const usesFontWorkspace = !isSpecializedGenerator;
   const specializedAbout = getSpecializedAbout(page.slug, page.title);
   const specializedFaq = getSpecializedFaq(page.slug, page.title);
@@ -186,7 +188,7 @@ export default function PageTemplate({
       ];
   const supplement = getPageSupplement(page.slug);
   const relatedLinks = getRelatedLinks(page.relatedSlugs).slice(0, 4);
-  const additionalLinks = getRelatedLinks([...(discoveryRelatedLinks[slug] ?? []), ...(novemberArtworkRelatedLinks[slug] ?? [])]);
+  const additionalLinks = getRelatedLinks([...(discoveryRelatedLinks[slug] ?? []), ...(novemberArtworkRelatedLinks[slug] ?? []), ...(relatedNovemberGenerators[slug] ?? [])]);
   const generatedExamples = page.examples.slice(0, 4).map((example, index) => {
     if (isZalgo || isDiscord || isPlatform || octoberArt || octoberText || discoveryArt || discoveryText || isKeywordTool || isNovemberArtwork) return example;
     const styleId = config.styleIds[index % config.styleIds.length];
@@ -259,6 +261,7 @@ export default function PageTemplate({
               key={`${page.slug}-visual`}
               config={visualConfig}
               pageTitle={page.title}
+              initialText={slug === 'gta-font-generator' || slug === 'helvetica-font-generator' ? visualConfig.initialText : undefined}
               prominentPresets={page.slug === 'handwriting-font-generator'}
             />
             {isHybridGenerator && (page.slug === 'handwriting-font-generator' ? (
@@ -481,7 +484,9 @@ export default function PageTemplate({
             <div className="rounded-3xl bg-slate-950 p-5 text-white">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-300">{isSpecializedGenerator ? 'Export note' : 'Unicode note'}</p>
               <p className="mt-3 text-sm leading-6 text-slate-300">
-                {isThreeDGenerator
+                {isAnimated
+                  ? 'GIF repeats continuously. MP4 contains one silent cycle for playback or editing.'
+                  : isThreeDGenerator
                   ? 'PNG export preserves the exact browser-rendered depth, color, outline, highlight, and shadow. Choose Transparent before downloading when you want to place the artwork over another design.'
                   : isMinecraftGenerator
                   ? 'PNG and faithful SVG both preserve the exact rendered canvas. Copy formatting-code text separately when the destination supports Minecraft § or & codes.'

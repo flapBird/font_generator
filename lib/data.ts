@@ -1,3 +1,4 @@
+ import { novemberStylePages, gtaPage } from './november-generator-pages';
  import { discoveryKeywordPages } from './discovery-keyword-pages';
  import { octoberKeywordPages } from './october-keyword-pages';
  import { expansionStylePages, expansionFandomPages } from './expansion-keyword-pages';
@@ -863,6 +864,7 @@
    ...focusedLetterPages,
    ...letteringArtPages,
    stencilLetterPage,
+   ...novemberStylePages,
  ];
  
  export const fandomPages: PageDefinition[] = [
@@ -970,6 +972,7 @@
    sonicPage,
    spidermanPage,
    ...fandomBrushPages,
+   gtaPage,
  ];
  
  export const guidePages: PageDefinition[] = [

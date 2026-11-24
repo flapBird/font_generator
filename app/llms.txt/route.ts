@@ -34,7 +34,7 @@ const sectionHeadings: Record<GeneratorKind, string> = {
 
 const outputLabels: Record<string, string> = {
   text: 'copyable text',
-  png: 'PNG',
+  png: 'PNG', gif: 'GIF', mp4: 'MP4',
   jpg: 'JPG',
   pdf: 'PDF',
   svg: 'SVG',
@@ -100,7 +100,10 @@ const body = [
   '- Wingdings encodes and decodes A-Z, a-z and 0-9 using 62 portable Unicode counterparts, including approximate shapes. Both Letters to Symbols and Symbols to Letters result cards are always shown and can be copied independently, without a direction selector. Its character chart is searchable. A prominent Gaster mode switch shows its On/Off state and uppercases Latin input for encoding only; decoding stays unchanged. Detailed mapping notes are collapsed under About these symbols after the results. Punctuation and unsupported characters stay unchanged. Decoding assumes this mapping. No proprietary Microsoft font is distributed.',
   '- ASCII generators arrange plain-text characters into multi-line banners whose spacing is best preserved in monospace contexts.',
   '- Typeface preview tools render a device font when available and label fallbacks; PNG preserves the browser rendering, while editable SVG may require the same font.',
-  '- Visual, meme, and theme generators render artwork for PNG and, where offered, SVG download; their canvas result is not copy-and-paste text.',
+  '- Animated Font Generator under /visual-art accepts one line up to 80 UTF-16 units. Glow, Wave and Typewriter render at 640 × 240 and 20 fps. Choose 1–3 seconds, ink and background colors, then export a looping GIF or a one-cycle silent MP4 locally.',
+  '- Number Font Generator under /styles converts ASCII digits in up to 1,000 UTF-16 units. It preserves mixed text, leading zeros and emoji sequences. Copy a complete result or one digit from the chart.',
+  '- Helvetica appears under /visual-art and requests device fonts. GTA appears under /fandom and /visual-art with three original city-inspired presets. Both export PNG and SVG. All four generators are listed in /tools.',
+  '- Static visual, meme, and theme generators render artwork for image download. See each entry for its available formats.',
   '- The 3D Font Generator uses layered browser-canvas rendering for the front face, extrusion, outline, highlight, perspective, and shadow. It exports a high-resolution PNG, including transparent PNG, and does not currently export STL, OBJ, GLB, or other 3D geometry.',
   '- Hybrid generators lead with downloadable artwork and provide a separate, clearly labelled Unicode alternative for text-only destinations.',
   '- Fandom and brand-inspired tools are unofficial. They use system fonts, bundled open-source alternatives, and original effects rather than distributing official logos or proprietary font assets.',

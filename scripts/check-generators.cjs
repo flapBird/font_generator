@@ -129,7 +129,14 @@ console.log('Expansion regressions passed: underline, fullwidth punctuation/spac
 
 const { hiddenNavigationSlugs, isVisibleInGeneratorNavigation, focusedTextSlugs } = require('../lib/generator-navigation.ts');
 const { novemberArtworkSlugs, stencilLetterSlug } = require('../lib/november-artwork-catalog.ts');
-assert.equal(hiddenNavigationSlugs.length, 39 + novemberArtworkSlugs.length);
+const { numberStyles, styleNumber } = require('../lib/number-styles.ts');
+assert.equal(new Set(numberStyles.map(style => style.digits.join(''))).size, 7);
+for (const { digits } of numberStyles) {
+  assert.equal(digits.length, 10);
+  assert.equal(styleNumber('Team 007 · $1.90 · 1️⃣', digits), `Team ${digits[0]}${digits[0]}${digits[7]} · $${digits[1]}.${digits[9]}${digits[0]} · 1️⃣`);
+  assert.equal(styleNumber('', digits), '');
+}
+assert.equal(hiddenNavigationSlugs.length, 39 + novemberArtworkSlugs.length + 4);
 assert.equal(new Set(hiddenNavigationSlugs).size, hiddenNavigationSlugs.length);
 for (const slug of hiddenNavigationSlugs) {
   assert.ok(knownSlugs.has(slug), `Hidden navigation entry is still a real page: ${slug}`);

@@ -118,6 +118,32 @@ const bundledPreset = (
 };
 
 const configs: Record<string, VisualGeneratorConfig> = {
+  'helvetica-font-generator': {
+    engine: 'font-renderer', initialText: 'Helvetica 1957', fitTextToCanvas: true,
+    intentLabel: 'Helvetica type specimen',
+    resultIntro: 'Compare device-installed Helvetica in regular, bold and italic. Check font availability, adjust the specimen and export PNG or SVG.',
+    bestFor: ['Editorial headings', 'Signage studies', 'Type specimens'],
+    compatibilityNote: 'Helvetica is requested from your device. If it is unavailable the browser tries Arial, then its sans-serif default.',
+    capabilities: ['font-specimen'],
+    presets: [
+      preset('helvetica-regular', 'Helvetica Regular', 'Compare letter shapes at normal weight.', sans('Helvetica'), { targetFont: 'Helvetica', fontWeight: 400, textColor: '#171717', backgroundColor: '#faf8ef' }),
+      preset('helvetica-bold', 'Helvetica Bold', 'A heavier weight for headlines.', sans('Helvetica'), { targetFont: 'Helvetica', textColor: '#111111', backgroundColor: '#facc15' }),
+      preset('helvetica-italic', 'Helvetica Italic', 'Inspect the slanted letterforms.', sans('Helvetica'), { targetFont: 'Helvetica', fontStyle: 'italic', fontWeight: 400 }),
+      preset('arial-alternative', 'Arial Alternative', 'Compare the installed Arial family.', sans('Arial'), { targetFont: 'Arial', fontWeight: 400, textColor: '#171717', backgroundColor: '#faf8ef' }),
+    ],
+  },
+  'gta-font-generator': {
+    engine: 'theme-renderer', initialText: 'Liberty\nStories', fitTextToCanvas: true,
+    intentLabel: 'Grand Theft Auto fan title',
+    resultIntro: 'Design an unofficial GTA fan title. Compare Liberty outlines, Los Santos lettering and Vice City sunset gradients, then export a PNG or SVG.',
+    bestFor: ['Crew names', 'Stream titles', 'Video thumbnails'],
+    compatibilityNote: 'Original fan treatments use locally hosted Anton and Oswald. No Rockstar font or official logo assets are supplied.',
+    presets: [
+      bundledPreset('gta-liberty', 'Liberty Block', 'White stacked lettering with an ink-black border.', 'Anton', 'sans-serif', { uppercase: true, fontWeight: 400, strokeWidth: 7, backgroundColor: '#64748b', shadowOffsetX: 4, shadowOffsetY: 5 }),
+      bundledPreset('gta-santos', 'Los Santos Crew', 'Cream letters outlined in forest green.', 'Oswald', 'sans-serif', { textColor: '#fff8dc', strokeColor: '#174b33', strokeWidth: 5, backgroundColor: '#c4d4a3', shadowColor: '#174b33', shadowOffsetY: 7 }),
+      bundledPreset('gta-vice', 'Vice City Sunset', 'Peach-to-pink lettering against midnight purple.', 'Anton', 'sans-serif', { uppercase: true, fontWeight: 400, gradient: ['#ffcd80', '#ff57ab'], backgroundColor: '#211339', strokeColor: '#4a2157', strokeWidth: 3, shadowColor: '#e44ba0', shadowBlur: 12 }),
+    ],
+  },
   'handwriting-font-generator': {
     engine: 'font-renderer',
     initialText: 'A little note',
@@ -455,7 +481,7 @@ export const getSpecializedDescription = (slug: string): string | null => {
 };
 
 export const getSpecializedAbout = (slug: string, pageTitle: string): string[] | null => {
-  if (slug === 'handwriting-font-generator') return null;
+  if (['handwriting-font-generator', 'helvetica-font-generator', 'gta-font-generator'].includes(slug)) return null;
   if (slug === 'big-font-generator') {
     return [
       'This Big Font Generator turns ordinary letters into genuinely oversized, multi-line ASCII art. Each output is built from text characters arranged into a seven-row banner, so the result can be copied into terminals, code blocks, forum posts, chat messages, and plain-text files.',
@@ -506,7 +532,7 @@ export const getSpecializedAbout = (slug: string, pageTitle: string): string[] |
 };
 
 export const getSpecializedFaq = (slug: string, pageTitle: string) => {
-  if (slug === 'handwriting-font-generator') return null;
+  if (['handwriting-font-generator', 'helvetica-font-generator', 'gta-font-generator'].includes(slug)) return null;
   if (slug === 'big-font-generator') {
     return [
       { q: 'Is the generated big text really larger than normal text?', a: 'Yes. The copied result is multi-line ASCII art built from block characters, rather than normal-size letters swapped for bold Unicode symbols.' },
@@ -552,7 +578,7 @@ export const getSpecializedFaq = (slug: string, pageTitle: string) => {
 };
 
 export const getSpecializedHowTo = (slug: string): string | null => {
-  if (slug === 'handwriting-font-generator') return null;
+  if (['handwriting-font-generator', 'helvetica-font-generator', 'gta-font-generator'].includes(slug)) return null;
   if (slug === 'big-font-generator') {
     return 'Enter up to 72 characters with manual line breaks, choose an ASCII banner style, and set the alignment and colors. Copy the plain-text result for monospace destinations, or download TXT, PNG, or SVG for a portable layout.';
   }

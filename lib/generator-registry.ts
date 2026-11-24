@@ -1,3 +1,4 @@
+import { animatedPage, numberPage, helveticaPage, gtaPage, novemberStylePages } from './november-generator-pages';
 import { fandomPages, stylePages, type PageDefinition } from './data';
 import { focusedLetterPages } from './letter-tool-pages';
 import { generatorStyles } from './generator';
@@ -16,9 +17,11 @@ export type GeneratorKind =
   | 'hybrid'
   | 'directory';
 
-export type GeneratorOutput = 'text' | 'png' | 'jpg' | 'svg' | 'pdf' | 'txt' | 'game-code';
+export type GeneratorOutput = 'text' | 'gif' | 'mp4' | 'png' | 'jpg' | 'svg' | 'pdf' | 'txt' | 'game-code';
 
 export type GeneratorCapability =
+  | 'gif-export'
+  | 'mp4-export'
   | 'copy'
   | 'style-filter'
   | 'mark-directions'
@@ -73,7 +76,21 @@ export interface GeneratorDefinition {
 
 type GeneratorOverride = Partial<Omit<GeneratorDefinition, 'id' | 'slug' | 'title' | 'icon' | 'category' | 'canonicalPath'>>;
 
+const directoryOnly = { enabled: false, featured: false, priority: 1000 };
+
 const overrides: Record<string, GeneratorOverride> = {
+  [animatedPage.slug]: {
+    kind: 'theme-logo', tags: ['animated text', 'glowing text', 'typewriter', 'GIF', 'MP4'],
+    intent: { primary: animatedPage.description, secondary: ['Choose a one-, two- or three-second cycle.'], expectedOutputs: ['gif', 'mp4'] },
+    capabilities: ['preset-gallery', 'gif-export', 'mp4-export'], homepage: directoryOnly,
+    acceptanceCriteria: ['Preview the selected motion.', 'Encode one complete cycle locally as GIF or MP4.'],
+  },
+  [numberPage.slug]: {
+    intent: { primary: numberPage.description, secondary: ['Copy a complete result or a single digit.'], expectedOutputs: ['text'] },
+    capabilities: ['copy', 'grapheme-safe'], homepage: directoryOnly,
+  },
+  [helveticaPage.slug]: { ...fontPreviewIntent(helveticaPage.description), homepage: directoryOnly },
+  [gtaPage.slug]: { ...themeLogoIntent(gtaPage.description), tags: ['gaming', 'Grand Theft Auto', 'GTA IV V VI'], homepage: directoryOnly },
   ...Object.fromEntries(novemberArtworkSlugs.map((slug): [string, GeneratorOverride] => {
     const stencil = slug === stencilLetterSlug;
     const wavy = slug === 'wavy-text-generator';
@@ -428,7 +445,7 @@ const buildDefinition = (page: PageDefinition, priority: number): GeneratorDefin
 
 export const generatorRegistry: GeneratorDefinition[] = [
   ...stylePages.map((page, index) => buildDefinition(page, index)),
-  ...fandomPages.map((page, index) => buildDefinition(page, stylePages.length - octoberArtSlugs.length - octoberTextSlugs.length - discoverySlugs.length - focusedLetterPages.length - novemberStyleArtworkSlugs.length + index)),
+  ...fandomPages.map((page, index) => buildDefinition(page, stylePages.length - octoberArtSlugs.length - octoberTextSlugs.length - discoverySlugs.length - focusedLetterPages.length - novemberStyleArtworkSlugs.length - novemberStylePages.length + index)),
 ];
 
 export const validateGeneratorRegistry = (definitions: GeneratorDefinition[] = generatorRegistry) => {
