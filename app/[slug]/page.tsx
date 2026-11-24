@@ -53,7 +53,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ slug
 
   const config = getGeneratorPageConfig(page.slug, page.title, page.defaultStyleIds);
   const textFeatures: Record<string, string[]> = {
-    'animated-font-generator': ['Glow, wave and typewriter effects', 'Adjustable duration and colors', 'GIF and MP4 export'],
+    'animated-font-generator': ['Six motion presets and five typefaces', 'Banner, square and story canvases', 'Frame scrubber and one- to four-second cycles', 'GIF and MP4 export'],
     'number-font-generator': ['Seven Unicode digit styles', 'Mixed text and leading zeros preserved', 'Single-digit copy chart'],
     'cursed-text-generator': ['Six copyable cursed styles', 'Adjustable stacked marks', 'Shuffle marks', 'Supported combining mark cleanup'],
     'letters-in-different-fonts': ['A–Z letter picker', 'Uppercase and lowercase comparisons', 'Copy a letter or full alphabet'],

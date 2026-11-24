@@ -1,46 +1,101 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { drawLettering, fps, frameHeight, frameWidth, type Lettering, type Motion } from '@/lib/animated-lettering';
+import { drawLettering, fontSpec, formats, fps, initialLettering, presets, typefaces, type Backdrop, type Lettering } from '@/lib/animated-lettering';
+import styles from './AnimatedFontTool.module.css';
 
-const button = 'min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-50 dark:border-slate-700';
-
-export default function AnimatedFontTool() {
-  const [settings, setSettings] = useState<Lettering>({ text: 'After hours', motion: 'Glow', ink: '#b3faff', background: '#11142b', seconds: 2 });
-  const [paused, setPaused] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState('');
+function PresetTile({ preset, selected, onSelect }: { preset: typeof presets[number]; selected: boolean; onSelect: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const frame = useRef(0);
-  const task = useRef<AbortController | null>(null);
-  useEffect(() => {
-    const query = matchMedia('(prefers-reduced-motion: reduce)');
-    const respectMotion = () => setPaused(query.matches);
-    respectMotion();
-    query.addEventListener('change', respectMotion);
-    return () => { query.removeEventListener('change', respectMotion); task.current?.abort(); };
-  }, []);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx) return;
-    const count = settings.seconds * fps;
-    frame.current %= count;
-    const paint = () => drawLettering(ctx, settings, frame.current / count);
+    let active = true;
+    let frame = 0.45;
+    const settings = { ...initialLettering, ...preset, text: preset.sample };
+    const paint = () => { if (active) drawLettering(ctx, settings, frame); };
     paint();
-    if (paused || busy) return;
-    const timer = setInterval(() => { frame.current = (frame.current + 1) % count; paint(); }, 1000 / fps);
+    document.fonts.load(fontSpec(preset.face, 32), preset.sample).then(paint, paint);
+    const timer = playing && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? setInterval(() => { frame = (frame + 1 / 40) % 1; paint(); }, 50) : undefined;
+    return () => { active = false; clearInterval(timer); };
+  }, [preset, playing]);
+  return <button type="button" className={styles.preset} aria-pressed={selected} onClick={onSelect}
+    onPointerEnter={() => setPlaying(true)} onPointerLeave={() => setPlaying(false)}
+    onFocus={() => setPlaying(true)} onBlur={() => setPlaying(false)}>
+    <canvas aria-hidden="true" ref={canvas} width={288} height={112} style={{ background: preset.background }} />
+    <span>{preset.name}{selected && <b aria-hidden="true">✓</b>}</span>
+  </button>;
+}
+
+function Player({ settings, busy }: { settings: Lettering; busy: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [frame, setFrame] = useState(0);
+  const frames = fps * settings.seconds;
+  const index = frame % frames;
+  const [width, height] = formats[settings.format];
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setPaused(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    if (paused || busy || !settings.text) return;
+    const timer = setInterval(() => setFrame(prev => (prev + 1) % frames), 1000 / fps);
     return () => clearInterval(timer);
-  }, [settings, paused, busy]);
+  }, [paused, busy, frames, settings.text]);
+  const [fontRevision, setFontRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    document.fonts.load(fontSpec(settings.face, 48), settings.text).then(() => {
+      if (active) setFontRevision(prev => prev + 1);
+    }, () => {});
+    return () => { active = false; };
+  }, [settings.face, settings.text]);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d');
+    if (ctx) drawLettering(ctx, settings, index / frames);
+  }, [index, frames, settings, fontRevision]);
+  return <div className={styles.player}>
+    <div className={styles.stage}>
+      <canvas role="img" aria-label="Animated title preview" width={width} height={height} ref={canvas} />
+      {!settings.text.trim() && <span className={styles.empty}>Enter a title to preview the animation</span>}
+    </div>
+    <div className={styles.transport}>
+      <button type="button" aria-label={paused ? 'Play preview' : 'Pause preview'} disabled={busy} onClick={() => setPaused(!paused)}>{paused ? '▶' : 'Ⅱ'}</button>
+      <input type="range" aria-label="Preview frame" aria-valuetext={`Frame ${index + 1} of ${frames}`} min={0} max={frames - 1} value={index} disabled={busy}
+        onChange={event => { setPaused(true); setFrame(Number(event.target.value)); }} />
+      <span>{(index / fps).toFixed(2)} / {settings.seconds.toFixed(2)} s</span>
+    </div>
+  </div>;
+}
+
+export default function AnimatedFontTool() {
+  const [settings, setSettings] = useState(initialLettering);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const task = useRef<AbortController | null>(null);
+  useEffect(() => () => { task.current?.abort(); task.current = null; }, []);
+
+  function edit(changes: Partial<Lettering>) {
+    setSettings(previous => ({ ...previous, ...changes }));
+    setStatus('');
+  }
 
   async function download(format: 'gif' | 'mp4') {
     if (task.current || !settings.text.trim()) return;
     const controller = new AbortController();
     task.current = controller;
     setBusy(true);
-    setStatus('Loading encoder…');
+    setStatus('Preparing export…');
     try {
       const { encodeLettering } = await import('@/lib/animated-export');
-      const file = await encodeLettering(settings, format, controller.signal, percent => setStatus(`Encoding ${format.toUpperCase()} · ${percent}%`));
+      const file = await encodeLettering(settings, format, controller.signal, percent => {
+        if (!controller.signal.aborted) setStatus(`Encoding ${format.toUpperCase()} · ${percent}%`);
+      });
       controller.signal.throwIfAborted();
       const url = URL.createObjectURL(file);
       const link = document.createElement('a');
@@ -50,39 +105,48 @@ export default function AnimatedFontTool() {
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       setStatus(`${format.toUpperCase()} ready.`);
     } catch {
-      if (!controller.signal.aborted) setStatus('Export failed. Try again or choose the other format.');
+      if (task.current === controller) setStatus(controller.signal.aborted ? 'Export canceled.' : 'Export failed. Try again or choose the other format.');
     } finally {
-      task.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      if (task.current === controller) { task.current = null; setBusy(false); }
     }
   }
 
-  return <section aria-label="Animation studio" className="mx-auto mt-6 grid max-w-5xl items-start gap-5 rounded-2xl border border-slate-200 p-4 sm:p-6 lg:grid-cols-[16rem_1fr] dark:border-slate-800">
-    <fieldset disabled={busy} className="min-w-0 space-y-4">
-      <label className="block text-sm font-semibold">Title text
-        <input className="mt-1 block w-full rounded-lg border p-3 dark:bg-slate-950" value={settings.text} maxLength={80} onChange={e => setSettings({ ...settings, text: e.target.value })} />
-      </label>
-      <label className="block text-sm font-semibold">Animation
-        <select className="mt-1 block w-full rounded-lg border p-3 dark:bg-slate-950" value={settings.motion} onChange={e => setSettings({ ...settings, motion: e.target.value as Motion })}>
-          {['Glow', 'Wave', 'Typewriter'].map(effect => <option key={effect}>{effect}</option>)}
-        </select>
-      </label>
-      <label className="block text-sm font-semibold">Cycle duration
-        <select className="mt-1 block w-full rounded-lg border p-3 dark:bg-slate-950" value={settings.seconds} onChange={e => setSettings({ ...settings, seconds: Number(e.target.value) })}>
-          {[1, 2, 3].map(seconds => <option key={seconds} value={seconds}>{seconds} {seconds === 1 ? 'second' : 'seconds'}</option>)}
-        </select>
-      </label>
-      <div className="flex gap-6">{(['ink', 'background'] as const).map(key => <label key={key} className="text-sm font-semibold capitalize">{key}
-        <input type="color" className="mt-1 block h-10 w-14" value={settings[key]} onChange={e => setSettings({ ...settings, [key]: e.target.value })} />
-      </label>)}</div>
-    </fieldset>
-    <div className="min-w-0">
-      <canvas ref={canvas} width={frameWidth} height={frameHeight} aria-label="Animated title preview" className="w-full rounded-xl bg-slate-950" />
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button className={button} disabled={busy} onClick={() => setPaused(!paused)}>{paused ? 'Play preview' : 'Pause preview'}</button>
-        {(['gif', 'mp4'] as const).map(format => <button key={format} className={button + ' bg-violet-700 text-white'} disabled={busy || !settings.text.trim()} onClick={() => void download(format)}>Download {format.toUpperCase()}</button>)}
+  const [width, height] = formats[settings.format];
+  return <section aria-label="Animation studio" className={styles.studio}>
+
+      <div className={styles.main}>
+        <label className={styles.titleField}><span>Title text <small>{settings.text.length} / 80</small></span>
+          <input value={settings.text} disabled={busy} maxLength={80} placeholder="Enter your title" onChange={e => edit({ text: e.target.value })} />
+        </label>
+        <Player settings={settings} busy={busy} />
       </div>
-      <p role="status" className="mt-2 min-h-5 text-sm">{status}</p>
+      <fieldset disabled={busy} className={styles.controls}>
+        <legend>Lettering & canvas</legend>
+        <label>Typeface<select value={settings.face} onChange={e => edit({ face: e.target.value as Lettering['face'] })}>
+          {Object.keys(typefaces).map(face => <option key={face}>{face}</option>)}
+        </select></label>
+        <label><span>Type size <small>{settings.size}%</small></span>
+          <input type="range" min={55} max={125} value={settings.size} aria-label="Type size" onChange={e => edit({ size: Number(e.target.value) })} />
+        </label>
+        <div className={styles.pair}>
+          <label>Canvas<select value={settings.format} onChange={e => edit({ format: e.target.value as Lettering['format'] })}>{Object.keys(formats).map(shape => <option key={shape}>{shape}</option>)}</select></label>
+          <label>Cycle duration<select value={settings.seconds} onChange={e => edit({ seconds: Number(e.target.value) })}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} sec</option>)}</select></label>
+        </div>
+        <label>Backdrop<select value={settings.backdrop} onChange={e => edit({ backdrop: e.target.value as Backdrop })}>{['Solid', 'Orbit', 'Grid'].map(name => <option key={name}>{name}</option>)}</select></label>
+        <div className={styles.pair}>{(['ink', 'background'] as const).map(key => <label key={key} className={styles.color}>{key === 'ink' ? 'Ink' : 'Background'}
+          <span><input type="color" value={settings[key]} onChange={e => edit({ [key]: e.target.value })} /><small>{settings[key].toUpperCase()}</small></span>
+        </label>)}</div>
+      </fieldset>
+    <fieldset disabled={busy} className={styles.gallery}><legend>Motion presets</legend>
+      <div>{presets.map(preset => <PresetTile key={preset.name} preset={preset} selected={settings.motion === preset.motion} onSelect={() => edit(preset)} />)}</div>
+    </fieldset>
+    <div className={styles.export}>
+      <div><strong>Export animation</strong><p>{width} × {height} px · {fps} fps · {settings.seconds} {settings.seconds === 1 ? 'second' : 'seconds'}</p></div>
+      <div className={styles.actions}>
+        {busy && <button onClick={() => task.current?.abort()}>Cancel</button>}
+        {(['gif', 'mp4'] as const).map(format => <button key={format} disabled={busy || !settings.text.trim()} onClick={() => void download(format)}>Download {format.toUpperCase()}</button>)}
+      </div>
     </div>
+    <p role="status" className={styles.status}>{status}</p>
   </section>;
 }

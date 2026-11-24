@@ -1,4 +1,4 @@
-import { drawLettering, fps, frameHeight, frameWidth, type Lettering } from './animated-lettering';
+import { drawLettering, fps, formats, fontSpec, type Lettering } from './animated-lettering';
 
 type EncoderLibrary = typeof import('h264-mp4-encoder');
 let encoderLibrary: Promise<EncoderLibrary> | undefined;
@@ -23,6 +23,9 @@ function loadVideoEncoder() {
 
 export async function encodeLettering(settings: Lettering, format: 'gif' | 'mp4', signal: AbortSignal, progress: (frame: number) => void) {
   const canvas = document.createElement('canvas');
+  const [frameWidth, frameHeight] = formats[settings.format];
+  await document.fonts.load(fontSpec(settings.face, 48), settings.text);
+  signal.throwIfAborted();
   canvas.width = frameWidth;
   canvas.height = frameHeight;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });

@@ -81,7 +81,7 @@ const directoryOnly = { enabled: false, featured: false, priority: 1000 };
 const overrides: Record<string, GeneratorOverride> = {
   [animatedPage.slug]: {
     kind: 'theme-logo', tags: ['animated text', 'glowing text', 'typewriter', 'GIF', 'MP4'],
-    intent: { primary: animatedPage.description, secondary: ['Choose a one-, two- or three-second cycle.'], expectedOutputs: ['gif', 'mp4'] },
+    intent: { primary: animatedPage.description, secondary: ['Scrub the preview and choose a one- to four-second cycle at 20 fps.'], expectedOutputs: ['gif', 'mp4'] },
     capabilities: ['preset-gallery', 'gif-export', 'mp4-export'], homepage: directoryOnly,
     acceptanceCriteria: ['Preview the selected motion.', 'Encode one complete cycle locally as GIF or MP4.'],
   },

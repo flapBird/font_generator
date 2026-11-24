@@ -1,0 +1,75 @@
+.studio {
+  --line: #dcdce8;
+  --muted: #55566b;
+  --panel: #fff;
+  --surface: #f7f7fb;
+  --accent: #6542bd;
+  margin: 1.5rem auto 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  color: #202137;
+  box-shadow: 0 10px 38px -24px #29234c55;
+  overflow: hidden;
+}
+:global(.dark) .studio {
+  --line: #414154; --muted: #c3c2d4; --panel: #161723; --surface: #20212f; --accent: #b29aff; color: #eeedf7;
+}
+.studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, 29%); }
+.main { grid-column: 1; padding: 20px 0 16px 20px; }
+.controls { grid-column: 2; margin: 20px 20px 16px; }
+.gallery, .export, .status { grid-column: 1/-1; }
+.main, .controls, .gallery { min-width: 0; }
+.studio label { display: grid; gap: 5px; font-size: .79rem; font-weight: 650; }
+.studio small, .export p { font-size: .74rem; font-weight: 450; color: var(--muted); }
+.titleField > span, .controls label > span { display: flex; align-items: center; justify-content: space-between; }
+.studio input:not([type=range]):not([type=color]), .studio select, .color > span {
+  min-width: 0; width: 100%; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 39px;
+}
+.studio .titleField input { font-size: 1.05rem; }
+.studio input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.studio :focus-visible { outline: 3px solid #9679ff; outline-offset: 2px; }
+.player { margin-top: 12px; border-radius: 12px; overflow: hidden; background: #100e1a; }
+.stage { height: clamp(220px, 21vw, 285px); display: grid; place-items: center; position: relative; background: #191725; }
+.stage canvas { width: 100%; height: 100%; min-height: 0; display: block; object-fit: contain; }
+.empty { position: absolute; padding: 8px 12px; border-radius: 8px; background: #14111c; color: white; font-size: .8rem; }
+.transport { display: flex; align-items: center; gap: 12px; color: #eeeaf9; padding: 0 14px; }
+.transport button { font-size: 1.1rem; width: 36px; height: 44px; flex: none; }
+.transport span { flex: none; font: 11px ui-monospace, monospace; }
+.controls { display: grid; align-content: start; gap: 12px; padding-left: 20px; border-left: 1px solid var(--line); }
+.studio legend, .export strong { font-weight: 700; font-size: .96rem; }
+.controls legend { padding-bottom: 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.color > span { justify-content: flex-start !important; gap: 5px; }
+.color small { font: 10px ui-monospace, monospace; }
+.color input { width: 26px; height: 26px; padding: 0; cursor: pointer; }
+.gallery { margin: 0 22px 20px; }
+.gallery legend { margin-bottom: 8px; }
+.gallery > div { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; }
+.preset { min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 3px; background: var(--panel); text-align: left; }
+.preset[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.preset canvas { width: 100%; border-radius: 6px; }
+.preset span { display: flex; align-items: center; justify-content: space-between; padding: 5px; font-size: .77rem; font-weight: 650; }
+.preset b { color: var(--accent); }
+.export { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); border-top: 1px solid var(--line); padding: 14px 22px; }
+.export p { margin-top: 3px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions button { min-height: 44px; border-radius: 8px; border: 1px solid var(--line); padding: 8px 16px; font-size: .83rem; font-weight: 650; background: var(--panel); }
+.actions button:last-child { background: #6542bd; color: white; border-color: #6542bd; }
+.studio button:disabled { opacity: .55; }
+.status:not(:empty) { padding: 8px 22px; font-size: .8rem; }
+@media (max-width: 760px) {
+  .studio { display: flex; flex-direction: column; }
+  .main { order: 1; padding: 14px; }
+  .gallery { order: 2; }
+  .controls { order: 3; margin: 0 14px 14px; }
+  .export { order: 4; }
+  .status { order: 5; }
+  .controls { padding: 0; border: 0; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; align-items: start; }
+  .controls .pair { grid-column: 1/-1; }
+  .stage { height: clamp(150px, 45vw, 260px); }
+  .gallery { margin: 0 14px 14px; }
+  .gallery > div { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+  .export { padding: 12px 14px; flex-wrap: wrap; }
+  .controls input[type=range] { min-height: 39px; }
+}
