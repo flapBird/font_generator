@@ -74,3 +74,17 @@ test('public tools and optional AI font pages remain available without service c
   expect(directory).toContain('Historical completed tasks are not backfilled');
   expect(directory).toContain('descriptions, font attachments and private download URLs are excluded');
 });
+
+test('scanner paths get a lightweight 404 while ordinary typos keep the site page', async ({ request }) => {
+  for (const path of ['/.git/HEAD', '/example/.env.local?x=1', '/wp-content/probe', '/db_backup.sql.gz']) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toBe('Not Found');
+  }
+  const head = await request.head('/.settings/missing');
+  expect(head.status()).toBe(404);
+  expect(await head.body()).toHaveLength(0);
+  const typo = await request.get('/a-missing-generator?next=/.env');
+  expect(typo.status()).toBe(404);
+  expect(typo.headers()['content-type']).toContain('text/html');
+});

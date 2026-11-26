@@ -2,11 +2,12 @@
 
 import Link from '@/components/IntentLink';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { setAnalyticsIdentity, trackLoginResult } from '@/lib/analytics/browser';
 import { authChangedEvent, authReturnPath } from '@/lib/ai-font/auth-navigation';
 
 const authConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+const anonymousSessionTtlMs = 30_000;
 const control = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
 function AccountIcon() {
@@ -19,25 +20,52 @@ export default function AccountMenu() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const menu = useRef<HTMLDetailsElement>(null);
-  const latestRefresh = useRef(0);
+  const activeRequest = useRef<AbortController | null>(null);
+  const anonymousUntil = useRef(0);
+
+  const refresh = useCallback(async (force = false) => {
+    if (!authConfigured) return;
+    if (!force && activeRequest.current) return;
+    // A login in another tab can set a Supabase session cookie during the TTL.
+    if (!force && Date.now() < anonymousUntil.current && !/(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=/.test(document.cookie)) return;
+
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 12_000);
+    anonymousUntil.current = 0;
+    try {
+      const response = await fetch('/api/ai-font/auth/session', {
+        cache: 'no-store', signal: controller.signal,
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (controller.signal.aborted) return;
+      if (!result.user) anonymousUntil.current = Date.now() + anonymousSessionTtlMs;
+      setUser(result.user);
+      setAnalyticsIdentity(result.analytics || null);
+      trackLoginResult(result.loginEvent);
+    } catch { /* A sign-in service outage must not disrupt free tools. */ }
+    finally {
+      window.clearTimeout(timeout);
+      if (activeRequest.current === controller) activeRequest.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    if (!authConfigured) return;
-    let alive = true;
-    async function refresh() {
-      const refreshId = ++latestRefresh.current;
-      try {
-        const response = await fetch('/api/ai-font/auth/session', { cache: 'no-store' });
-        if (!response.ok) return;
-        const result = await response.json();
-        if (alive && refreshId === latestRefresh.current) { setUser(result.user); setAnalyticsIdentity(result.analytics || null); trackLoginResult(result.loginEvent); }
-      } catch { /* A sign-in service outage must not disrupt free tools. */ }
-    }
-    void refresh();
-    window.addEventListener('focus', refresh);
-    window.addEventListener(authChangedEvent, refresh);
-    return () => { alive = false; window.removeEventListener('focus', refresh); window.removeEventListener(authChangedEvent, refresh); };
-  }, [pathname]);
+    const onFocus = () => { void refresh(); };
+    const onAuthChanged = () => { void refresh(true); };
+    window.addEventListener('focus', onFocus);
+    window.addEventListener(authChangedEvent, onAuthChanged);
+    return () => {
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener(authChangedEvent, onAuthChanged);
+    };
+  }, [refresh]);
+
+  useEffect(() => { void refresh(); }, [pathname, refresh]);
 
   useEffect(() => {
     function close(event: Event) {
@@ -59,7 +87,6 @@ export default function AccountMenu() {
     try {
       const response = await fetch('/api/ai-font/auth/signout', { method: 'POST' });
       if (!response.ok) throw new Error();
-      latestRefresh.current++;
       setUser(null); setAnalyticsIdentity(null);
       window.dispatchEvent(new Event(authChangedEvent));
     } catch { setError('Could not sign out. Please try again.'); }
